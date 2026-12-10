@@ -154,6 +154,7 @@ class NovaHandler(BaseHTTPRequestHandler):
             self._json(400, {"ok": False, "error": str(exc)})
 
     def do_POST(self) -> None:
+        global MCP_SESSION, MCP_TOOLS
         if not self._authorized():
             self._json(401, {"ok": False, "error": "Unauthorized"})
             return
@@ -161,7 +162,6 @@ class NovaHandler(BaseHTTPRequestHandler):
         try:
             data = self._body()
             if path == "/v1/unity/mcp/connect":
-                global MCP_SESSION, MCP_TOOLS
                 executable = find_unity_cli()
                 if not executable:
                     self._json(404, {"ok": False, "error": "Unity CLI was not found on PATH. Install/configure Unity CLI and the Unity Pipeline package first."})
@@ -183,7 +183,6 @@ class NovaHandler(BaseHTTPRequestHandler):
                 self._json(200, {"ok": True, "connected": True, "server_info": handshake.get("serverInfo", {}),
                                  "tool_count": len(tools), "tools": tools})
             elif path == "/v1/unity/mcp/disconnect":
-                global MCP_SESSION, MCP_TOOLS
                 with MCP_LOCK:
                     if MCP_SESSION is not None:
                         MCP_SESSION.close()
