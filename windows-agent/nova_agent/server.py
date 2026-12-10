@@ -17,7 +17,12 @@ from urllib.parse import urlparse
 from . import __version__
 from .connectors import APP_COMMANDS, detect_connectors, find_unity_editors
 from .security import is_safe_web_url, load_or_create_token, token_matches
+from .mcp_stdio import MCPStdioClient, find_unity_cli
 
+
+MCP_SESSION: MCPStdioClient | None = None
+MCP_TOOLS: list[dict[str, object]] = []
+MCP_LOCK = threading.Lock()
 
 WORKSPACE = Path(os.environ.get("NOVA_WORKSPACE", str(Path.home() / "NOVA-Workspace"))).expanduser().resolve()
 APP_MUTEX = threading.Lock()
@@ -122,6 +127,17 @@ class NovaHandler(BaseHTTPRequestHandler):
                 self._json(200, {"ok": True, "apps": apps})
             elif path == "/v1/unity/editors":
                 self._json(200, {"ok": True, "editors": find_unity_editors()})
+            elif path == "/v1/unity/mcp/status":
+                with MCP_LOCK:
+                    connected = MCP_SESSION is not None and MCP_SESSION.process.poll() is None
+                    self._json(200, {"ok": True, "connected": connected, "tool_count": len(MCP_TOOLS),
+                                     "cli": find_unity_cli()})
+            elif path == "/v1/unity/mcp/tools":
+                with MCP_LOCK:
+                    if MCP_SESSION is None or MCP_SESSION.process.poll() is not None:
+                        self._json(409, {"ok": False, "error": "Unity MCP is not connected. Connect first."})
+                    else:
+                        self._json(200, {"ok": True, "tools": MCP_TOOLS})
             elif path == "/v1/files":
                 target = resolve_workspace_path()
                 entries = []
@@ -144,7 +160,37 @@ class NovaHandler(BaseHTTPRequestHandler):
         path = urlparse(self.path).path
         try:
             data = self._body()
-            if path == "/v1/apps/launch":
+            if path == "/v1/unity/mcp/connect":
+                global MCP_SESSION, MCP_TOOLS
+                executable = find_unity_cli()
+                if not executable:
+                    self._json(404, {"ok": False, "error": "Unity CLI was not found on PATH. Install/configure Unity CLI and the Unity Pipeline package first."})
+                    return
+                client = MCPStdioClient(executable)
+                try:
+                    handshake = client.initialize()
+                    tools = client.list_tools()
+                except Exception as exc:
+                    client.close()
+                    self._json(502, {"ok": False, "error": "Unity MCP connection failed: " + str(exc),
+                                     "diagnostics": client.stderr_tail[-8:]})
+                    return
+                with MCP_LOCK:
+                    if MCP_SESSION is not None:
+                        MCP_SESSION.close()
+                    MCP_SESSION = client
+                    MCP_TOOLS = tools
+                self._json(200, {"ok": True, "connected": True, "server_info": handshake.get("serverInfo", {}),
+                                 "tool_count": len(tools), "tools": tools})
+            elif path == "/v1/unity/mcp/disconnect":
+                global MCP_SESSION, MCP_TOOLS
+                with MCP_LOCK:
+                    if MCP_SESSION is not None:
+                        MCP_SESSION.close()
+                    MCP_SESSION = None
+                    MCP_TOOLS = []
+                self._json(200, {"ok": True, "connected": False})
+            elif path == "/v1/apps/launch":
                 alias = str(data.get("app", "")).lower()
                 executable = app_executable(alias)
                 if not executable:
