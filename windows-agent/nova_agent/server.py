@@ -189,6 +189,25 @@ class NovaHandler(BaseHTTPRequestHandler):
                     MCP_SESSION = None
                     MCP_TOOLS = []
                 self._json(200, {"ok": True, "connected": False})
+            elif path == "/v1/unity/mcp/call":
+                if data.get("confirm_execution") is not True:
+                    self._json(403, {"ok": False, "error": "Tool execution requires explicit user confirmation."})
+                    return
+                tool_name = str(data.get("name", ""))
+                arguments = data.get("arguments", {})
+                if not tool_name or not isinstance(arguments, dict):
+                    raise ValueError("A tool name and JSON object arguments are required.")
+                with MCP_LOCK:
+                    client = MCP_SESSION
+                    known_tools = {str(tool.get("name")) for tool in MCP_TOOLS}
+                if client is None or client.process.poll() is not None:
+                    self._json(409, {"ok": False, "error": "Unity MCP is not connected."})
+                    return
+                if tool_name not in known_tools:
+                    self._json(404, {"ok": False, "error": "Tool is not in the connected Unity MCP tool list."})
+                    return
+                result = client.call_tool(tool_name, arguments)
+                self._json(200, {"ok": True, "tool": tool_name, "result": result})
             elif path == "/v1/apps/launch":
                 alias = str(data.get("app", "")).lower()
                 executable = app_executable(alias)
