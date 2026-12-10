@@ -16,6 +16,15 @@ object AgentApi {
     suspend fun unityEditors(baseUrl: String, token: String): String =
         request(baseUrl, token, "/v1/unity/editors", "GET", null)
 
+    suspend fun unityMcpConnect(baseUrl: String, token: String): String =
+        request(baseUrl, token, "/v1/unity/mcp/connect", "POST", JSONObject())
+
+    suspend fun unityMcpTools(baseUrl: String, token: String): String =
+        request(baseUrl, token, "/v1/unity/mcp/tools", "GET", null)
+
+    suspend fun unityMcpDisconnect(baseUrl: String, token: String): String =
+        request(baseUrl, token, "/v1/unity/mcp/disconnect", "POST", JSONObject())
+
     private suspend fun request(
         baseUrl: String, token: String, path: String, method: String, body: JSONObject?
     ): String = withContext(Dispatchers.IO) {
