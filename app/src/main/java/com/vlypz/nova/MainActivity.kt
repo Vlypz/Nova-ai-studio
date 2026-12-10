@@ -145,7 +145,7 @@ private fun NovaApp() {
                                 remoteCommand.substringAfter("buka ").trim().lowercase()
                             )
                         else ->
-                            "Perintah PC: pc buka chrome, pc buka blender, pc buka code, pc unity status, pc unity mcp connect, pc unity mcp tools, pc unity mcp call NAMA_TOOL {"arg":"value"}, atau pc unity mcp disconnect. Perintah mcp call menjalankan tool yang kamu sebutkan secara eksplisit."
+                            "Perintah PC: pc buka chrome, pc buka blender, pc buka code, pc unity status, pc unity mcp connect, pc unity mcp tools, pc unity mcp call NAMA_TOOL JSON_ARGS, atau pc unity mcp disconnect. Perintah mcp call menjalankan tool yang kamu sebutkan secara eksplisit."
                     }
                 } catch (e: Exception) {
                     "Koneksi PC gagal: " + (e.message ?: "periksa alamat agent, token, dan jaringan.")
