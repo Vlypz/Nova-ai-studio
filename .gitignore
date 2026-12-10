@@ -1,0 +1,25 @@
+# Android / Gradle
+.gradle/
+**/build/
+local.properties
+*.iml
+.idea/
+.cxx/
+.externalNativeBuild/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Local agent secrets / data
+.nova-agent/
+nova-agent-config.json
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
