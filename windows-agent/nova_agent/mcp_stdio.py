@@ -112,6 +112,13 @@ class MCPStdioClient:
         tools = result.get("tools", [])
         return tools if isinstance(tools, list) else []
 
+    def call_tool(self, name: str, arguments: dict[str, Any], timeout: float = 60.0) -> dict[str, Any]:
+        return self.request(
+            "tools/call",
+            {"name": name, "arguments": arguments},
+            timeout=timeout,
+        )
+
     def close(self) -> None:
         try:
             self.notify("notifications/cancelled", {"reason": "NOVA agent shutdown"})
