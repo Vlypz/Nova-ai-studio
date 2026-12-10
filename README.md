@@ -64,6 +64,9 @@ In the Android Agent chat:
 - `pc buka chrome` — ask the paired Windows agent to open Chrome.
 - `pc buka blender` — ask the paired Windows agent to open Blender if detected.
 - `pc unity status` — inspect detected Unity Editor installations.
+- `pc unity mcp connect` — start the Unity CLI MCP server and discover tools.
+- `pc unity mcp tools` — list available Unity MCP tools.
+- `pc unity mcp call TOOL_NAME {"key":"value"}` — explicitly invoke a listed tool.
 - `pc buka unity <project-path>` — open a Unity project only when it is inside the configured NOVA workspace.
 
 General chat uses the configured OpenAI-compatible model endpoint. Without a model endpoint, NOVA still offers the built-in device commands and connection diagnostics; it does not pretend an LLM is available.
