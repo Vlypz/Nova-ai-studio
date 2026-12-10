@@ -236,8 +236,8 @@ class NovaHandler(BaseHTTPRequestHandler):
                                  "editor": editors[0]["version"]})
             else:
                 self._json(404, {"ok": False, "error": "Route not found"})
-        except (OSError, ValueError, json.JSONDecodeError) as exc:
-            self._json(400, {"ok": False, "error": str(exc)})
+        except Exception as exc:
+            self._json(502, {"ok": False, "error": str(exc)})
 
 
 def main() -> None:
