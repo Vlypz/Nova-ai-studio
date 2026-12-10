@@ -57,6 +57,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalContext
+import org.json.JSONObject
 import kotlinx.coroutines.launch
 
 private val NovaBg = Color(0xFF080B13)
@@ -129,6 +130,12 @@ private fun NovaApp() {
                             AgentApi.unityMcpTools(prefs.agentUrl, prefs.agentToken)
                         remoteCommand.equals("unity mcp disconnect", ignoreCase = true) ->
                             AgentApi.unityMcpDisconnect(prefs.agentUrl, prefs.agentToken)
+                        remoteCommand.startsWith("unity mcp call ", ignoreCase = true) -> {
+                            val parts = remoteCommand.substringAfter("unity mcp call ").trim().split(" ", limit = 2)
+                            require(parts.isNotEmpty() && parts[0].isNotBlank()) { "Nama tool MCP wajib diisi." }
+                            val args = if (parts.size > 1) JSONObject(parts[1]) else JSONObject()
+                            AgentApi.unityMcpCall(prefs.agentUrl, prefs.agentToken, parts[0], args)
+                        }
                         remoteCommand.equals("unity status", ignoreCase = true) ->
                             AgentApi.unityEditors(prefs.agentUrl, prefs.agentToken)
                         remoteCommand.startsWith("buka ", ignoreCase = true) ->
@@ -138,7 +145,7 @@ private fun NovaApp() {
                                 remoteCommand.substringAfter("buka ").trim().lowercase()
                             )
                         else ->
-                            "Perintah PC: pc buka chrome, pc buka blender, pc buka code, pc unity status, pc unity mcp connect, pc unity mcp tools, atau pc unity mcp disconnect."
+                            "Perintah PC: pc buka chrome, pc buka blender, pc buka code, pc unity status, pc unity mcp connect, pc unity mcp tools, pc unity mcp call NAMA_TOOL {"arg":"value"}, atau pc unity mcp disconnect. Perintah mcp call menjalankan tool yang kamu sebutkan secara eksplisit."
                     }
                 } catch (e: Exception) {
                     "Koneksi PC gagal: " + (e.message ?: "periksa alamat agent, token, dan jaringan.")
