@@ -123,6 +123,12 @@ private fun NovaApp() {
                 val remoteCommand = text.drop(3).trim()
                 try {
                     when {
+                        remoteCommand.equals("unity mcp connect", ignoreCase = true) ->
+                            AgentApi.unityMcpConnect(prefs.agentUrl, prefs.agentToken)
+                        remoteCommand.equals("unity mcp tools", ignoreCase = true) ->
+                            AgentApi.unityMcpTools(prefs.agentUrl, prefs.agentToken)
+                        remoteCommand.equals("unity mcp disconnect", ignoreCase = true) ->
+                            AgentApi.unityMcpDisconnect(prefs.agentUrl, prefs.agentToken)
                         remoteCommand.equals("unity status", ignoreCase = true) ->
                             AgentApi.unityEditors(prefs.agentUrl, prefs.agentToken)
                         remoteCommand.startsWith("buka ", ignoreCase = true) ->
@@ -132,7 +138,7 @@ private fun NovaApp() {
                                 remoteCommand.substringAfter("buka ").trim().lowercase()
                             )
                         else ->
-                            "Perintah PC yang tersedia: pc buka chrome, pc buka blender, pc buka code, atau pc unity status."
+                            "Perintah PC: pc buka chrome, pc buka blender, pc buka code, pc unity status, pc unity mcp connect, pc unity mcp tools, atau pc unity mcp disconnect."
                     }
                 } catch (e: Exception) {
                     "Koneksi PC gagal: " + (e.message ?: "periksa alamat agent, token, dan jaringan.")
