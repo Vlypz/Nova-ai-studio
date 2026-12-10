@@ -9,7 +9,8 @@ from pathlib import Path
 
 
 CATALOG = [
-    ("unity-mcp", "Unity MCP", "Game Engine", "windows", "remote-or-local", "Unity Editor + compatible MCP server"),
+    ("unity-mcp", "Unity MCP", "Game Engine", "windows", "local-stdio", "Unity CLI + Unity Pipeline package"),
+    ("unity-cli", "Unity CLI", "Game Engine", "windows", "local", "unity executable on PATH"),
     ("blender", "Blender", "3D & Animation", "windows", "local", "blender executable"),
     ("unreal", "Unreal Engine", "Game Engine", "windows", "local", "Unreal Editor installation"),
     ("godot", "Godot", "Game Engine", "windows", "local", "godot executable"),
@@ -93,8 +94,12 @@ def detect_connectors() -> list[dict[str, object]]:
         executable = _find_command(candidates) if candidates else None
         if cid == "unity-mcp":
             editors = find_unity_editors()
-            installed = bool(editors)
-            detail = "Unity Editor detected; configure a compatible MCP server separately" if installed else "Unity Editor not detected"
+            cli = shutil.which("unity")
+            installed = bool(editors and cli)
+            detail = "Unity Editor and Unity CLI detected; run unity pipeline install before connecting" if installed else "Requires Unity Editor and Unity CLI"
+        elif cid == "unity-cli":
+            installed = bool(shutil.which("unity"))
+            detail = shutil.which("unity") or "Unity CLI not detected on PATH"
         elif cid == "android-sdk":
             sdk = os.environ.get("ANDROID_HOME") or os.environ.get("ANDROID_SDK_ROOT")
             installed = bool(sdk and Path(sdk).exists())
