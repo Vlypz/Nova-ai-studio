@@ -36,3 +36,10 @@ Unity Editor, Blender, Unreal Editor, Visual Studio, and similar desktop applica
 5. Stop the agent when it is not in use.
 
 Never expose the agent directly to the public internet. Use a private VPN for remote access.
+
+
+## Unity CLI MCP
+
+The Windows agent can launch the Unity CLI MCP server using the installed `unity` executable. Install the Unity CLI, configure Unity Pipeline with `unity pipeline install`, and ensure the Unity project/editor is available. The Android app can then request MCP connection and tool discovery through the paired Windows agent. Tool invocation is an explicit command and should only use a tool after checking its description and inputs.
+
+Unity's current migration guide identifies `unity mcp` as the replacement for the deprecated MCP server bundled with the in-Editor AI Assistant package: https://docs.unity.com/en-us/unity-cli/replace-mcp-server-unity-cli
