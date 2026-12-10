@@ -35,3 +35,15 @@ By default, files are confined to `~/NOVA-Workspace`. Set `NOVA_WORKSPACE` to an
 All routes except `/health` require `Authorization: Bearer <token>`.
 
 This initial agent intentionally does not expose arbitrary command execution, arbitrary URL fetching, remote file deletion, or unrestricted desktop input automation.
+
+
+## Unity MCP tools
+
+Install/configure Unity CLI on the same PC and ensure `unity` is on PATH. Follow Unity's current CLI setup and run `unity pipeline install` as documented by Unity. Then, from NOVA Android chat:
+
+- `pc unity mcp connect`
+- `pc unity mcp tools`
+- `pc unity mcp call TOOL_NAME {"key":"value"}` (explicitly invokes a listed tool)
+- `pc unity mcp disconnect`
+
+The client starts `unity mcp` over stdio. The first implementation supports tool discovery and explicit tool calls; multi-step LLM-to-tool orchestration is not yet implemented.
