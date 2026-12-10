@@ -25,6 +25,12 @@ object AgentApi {
     suspend fun unityMcpDisconnect(baseUrl: String, token: String): String =
         request(baseUrl, token, "/v1/unity/mcp/disconnect", "POST", JSONObject())
 
+    suspend fun unityMcpCall(baseUrl: String, token: String, toolName: String, arguments: JSONObject): String =
+        request(
+            baseUrl, token, "/v1/unity/mcp/call", "POST",
+            JSONObject().put("name", toolName).put("arguments", arguments).put("confirm_execution", true)
+        )
+
     private suspend fun request(
         baseUrl: String, token: String, path: String, method: String, body: JSONObject?
     ): String = withContext(Dispatchers.IO) {
